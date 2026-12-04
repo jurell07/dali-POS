@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Sales · Dali{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Sales</h1></div>
+
+<div class="card report">
+  <div class="page-head tight">
+    <h2>Daily report · {{ day }}</h2>
+    <form method="get" class="search no-print">
+      <input type="date" name="day" value="{{ day }}">
+      <button class="btn btn-primary">View</button>
+      <button type="button" class="btn btn-light-outline" onclick="window.print()">Print</button>
+    </form>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="muted">Sales</span><strong>{{ report.total|peso }}</strong></div>
+    <div class="stat"><span class="muted">Transactions</span><strong>{{ report.n }}</strong></div>
+    <div class="stat"><span class="muted">Discounts given</span><strong>{{ report.discounts|peso }}</strong></div>
+  </div>
+  {% for s in sold %}<div class="line"><span>{{ s.name }} × {{ s.qty }}</span><span>{{ s.amount|peso }}</span></div>
+  {% else %}<p class="muted">No sales on this date.</p>{% endfor %}
+</div>
+
+<h2 class="no-print">History</h2>
+<div class="table-wrap no-print">
+  <table>
+    <thead><tr><th>#</th><th>Date</th><th>Items</th><th class="num">Total</th><th class="num">Cash</th><th></th></tr></thead>
+    <tbody>
+      {% for s in history %}
+      <tr class="{{ 'voided' if s.voided }}">
+        <td>{{ s.id }}</td><td>{{ s.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ s.items }}</td>
+        <td class="num">{{ s.total|peso }}</td><td class="num">{{ s.cash|peso }}</td>
+        <td class="actions-cell">
+          <a class="btn btn-sm btn-light-outline" href="{{ url_for('receipt', sale_id=s.id) }}">Receipt</a>
+          {% if session['role'] == 'admin' and not s.voided %}
+          <form method="post" action="{{ url_for('void_sale', sale_id=s.id) }}" onsubmit="return confirm('Void sale #{{ s.id }}? Stock will be returned.')"><button class="btn btn-sm btn-danger">Void</button></form>
+          {% elif s.voided %}<span class="muted">voided</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="6" class="empty">No sales yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

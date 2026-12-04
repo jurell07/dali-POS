@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Log in · Dali{% endblock %}
+{% block content %}
+<div class="auth">
+  <form method="post" class="card auth-card">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to the Dali Grocery system.</p>
+    <label>Username <input name="username" required autofocus></label>
+    <label>Password <input name="password" type="password" required></label>
+    <button class="btn btn-primary btn-block">Log in</button>
+  </form>
+</div>
+{% endblock %}

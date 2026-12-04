@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Dali{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dashboard</h1></div>
+
+<div class="stats">
+  <div class="card stat"><span class="muted">Today’s sales</span><strong id="rev">{{ today.revenue|peso }}</strong></div>
+  <div class="card stat"><span class="muted">Transactions today</span><strong id="txn">{{ today.n }}</strong></div>
+  <div class="card stat"><span class="muted">Low-stock items</span><strong id="low" class="{{ 'warn' if low }}">{{ low|length }}</strong></div>
+  <div class="card stat"><span class="muted">Expiring in 30 days</span><strong id="expiring">{{ expiring|length }}</strong></div>
+</div>
+
+<div class="card">
+  <h2>Last 7 days</h2>
+  <div class="bars">
+    {% for d in week %}
+    <div class="bar">
+      <small>{{ d.total|peso }}</small>
+      <i data-h=" {{ (d.total|float / peak * 110)|round|int }}px"></i>
+      <span>{{ d.day.strftime('%b %d') }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>Best sellers</h2>
+    {% for b in best %}<div class="line"><span>{{ b.name }}</span><b>{{ b.qty }}</b></div>
+    {% else %}<p class="muted">No sales yet.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h2>Needs attention</h2>
+    {% for p in low %}<div class="line"><span>{{ p.name }}</span><span class="tag tag-low">{{ p.stock }} left</span></div>{% endfor %}
+    {% for p in expiring %}<div class="line"><span>{{ p.name }}</span><span class="tag tag-low">exp {{ p.expiry }}</span></div>{% endfor %}
+    {% if not low and not expiring %}<p class="muted">All good.</p>{% endif %}
+  </div>
+</div>
+<script>
+document.querySelectorAll('.bar i').forEach(function (el) {
+  el.style.height = el.dataset.h + 'px';
+});
+</script>
+<script>
+async function refresh() {
+  const r = await fetch('/api/live');
+  if (!r.ok) return;
+  const d = await r.json();
+  document.getElementById('rev').textContent = '₱' + d.revenue.toLocaleString('en-PH', {minimumFractionDigits: 2});
+  document.getElementById('txn').textContent = d.transactions;
+  document.getElementById('low').textContent = d.low;
+}
+window.onLiveUpdate = refresh;
+</script>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Checkout · Dali{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Checkout</h1></div>
+<div class="pos">
+  <section>
+    <form method="post" action="{{ url_for('cart_scan') }}" class="search">
+      <input name="code" placeholder="Scan barcode or type SKU or name, then Enter" autofocus required>
+      <button class="btn btn-primary">Add</button>
+    </form>
+    <form method="get" class="search">
+      <input name="q" value="{{ q }}" placeholder="Filter the product list">
+      <button class="btn btn-light-outline">Filter</button>
+    </form>
+    <div class="tiles">
+      {% for p in items %}
+      <form method="post" action="{{ url_for('cart_add') }}">
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <button class="tile" {{ 'disabled' if p.stock < 1 }}>
+          <small>{{ p.sku }}</small>
+          <span>{{ p.name }}</span>
+          <b>{{ p.price|peso }}</b>
+          <small class="{{ 'low' if p.stock <= p.reorder else '' }}">{{ p.stock }} in stock</small>
+        </button>
+      </form>
+      {% else %}<p class="muted">No products found.</p>{% endfor %}
+    </div>
+  </section>
+
+  <aside class="card cart">
+    <h2>Current sale</h2>
+    {% for l in lines %}
+    <div class="line">
+      <div><b>{{ l.name }}</b><br><small class="muted">{{ l.price|peso }} × {{ l.qty }}</small></div>
+      <div class="qty-ctl">
+        <form method="post" action="{{ url_for('cart_dec') }}"><input type="hidden" name="product_id" value="{{ l.id }}"><button class="btn btn-sm btn-light-outline">−</button></form>
+        <form method="post" action="{{ url_for('cart_add') }}"><input type="hidden" name="product_id" value="{{ l.id }}"><button class="btn btn-sm btn-light-outline">+</button></form>
+        <b>{{ l.line|peso }}</b>
+      </div>
+    </div>
+    {% else %}<p class="muted">The cart is empty.</p>{% endfor %}
+
+    <div class="line"><span>Subtotal</span><span>{{ subtotal|peso }}</span></div>
+    <form method="post" action="{{ url_for('cart_discount') }}" class="line">
+      <span>Discount</span>
+      <select name="disc" onchange="this.form.submit()">
+        <option value="0" {{ 'selected' if disc == 0 }}>None</option>
+        <option value="20" {{ 'selected' if disc == 20 }}>Senior / PWD 20%</option>
+      </select>
+    </form>
+    <div class="total"><span>Total</span><span>{{ total|peso }}</span></div>
+
+    {% if lines %}
+    <form method="post" action="{{ url_for('pay') }}">
+      <input id="cash" name="cash" type="number" step="0.01" min="0" placeholder="Cash received" required class="full">
+      <div class="quick">
+        <button type="button" class="btn btn-sm btn-light-outline" onclick="document.getElementById('cash').value='{{ total }}'">Exact</button>
+        {% for n in (100, 500, 1000) %}
+        <button type="button" class="btn btn-sm btn-light-outline" onclick="document.getElementById('cash').value='{{ n }}'">{{ n }}</button>
+        {% endfor %}
+      </div>
+      <button class="btn btn-primary btn-block btn-lg">Charge {{ total|peso }}</button>
+    </form>
+    <form method="post" action="{{ url_for('cart_clear') }}"><button class="btn btn-ghost btn-block">Clear cart</button></form>
+    {% endif %}
+  </aside>
+</div>
+<script>
+window.onLiveUpdate = async () => {
+  const html = await (await fetch(location.href)).text();
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  document.querySelector('.tiles').innerHTML = doc.querySelector('.tiles').innerHTML;
+};
+</script>
+{% endblock %}

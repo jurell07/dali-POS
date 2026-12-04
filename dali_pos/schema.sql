@@ -1,0 +1,54 @@
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  username TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('admin', 'cashier'))
+);
+
+CREATE TABLE IF NOT EXISTS suppliers (
+  id SERIAL PRIMARY KEY,
+  name TEXT UNIQUE NOT NULL,
+  contact TEXT
+);
+
+CREATE TABLE IF NOT EXISTS products (
+  id SERIAL PRIMARY KEY,
+  sku TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  category TEXT,
+  price NUMERIC(10,2) NOT NULL CHECK (price >= 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  reorder INTEGER NOT NULL DEFAULT 10,
+  expiry DATE
+);
+
+CREATE TABLE IF NOT EXISTS sales (
+  id SERIAL PRIMARY KEY,
+  cashier TEXT NOT NULL,
+  subtotal NUMERIC(10,2) NOT NULL,
+  discount_pct INTEGER NOT NULL DEFAULT 0,
+  total NUMERIC(10,2) NOT NULL,
+  cash NUMERIC(10,2) NOT NULL,
+  voided BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS sale_items (
+  id SERIAL PRIMARY KEY,
+  sale_id INTEGER NOT NULL REFERENCES sales(id) ON DELETE CASCADE,
+  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+  name TEXT NOT NULL,
+  price NUMERIC(10,2) NOT NULL,
+  qty INTEGER NOT NULL CHECK (qty > 0)
+);
+
+CREATE TABLE IF NOT EXISTS stock_log (
+  id SERIAL PRIMARY KEY,
+  product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+  sku TEXT,
+  change INTEGER NOT NULL,
+  reason TEXT NOT NULL,
+  username TEXT,
+  supplier_id INTEGER REFERENCES suppliers(id) ON DELETE SET NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT now()
+);

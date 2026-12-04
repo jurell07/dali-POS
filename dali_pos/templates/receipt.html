@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Receipt #{{ sale.id }} · Dali{% endblock %}
+{% block content %}
+<div class="receipt-wrap">
+  {% if new %}<div class="note no-print">Sale complete. Change due: <b>{{ (sale.cash - sale.total)|peso }}</b></div>{% endif %}
+  <div class="card receipt">
+    <h2>Dali Grocery</h2>
+    <p class="muted">Receipt #{{ sale.id }} · {{ sale.created_at.strftime('%Y-%m-%d %H:%M') }}<br>Cashier: {{ sale.cashier }}{% if sale.voided %} · <b class="warn">VOIDED</b>{% endif %}</p>
+    {% for i in items %}<div class="line"><span>{{ i.name }} × {{ i.qty }}</span><span>{{ (i.price * i.qty)|peso }}</span></div>{% endfor %}
+    <div class="line"><span>Subtotal</span><span>{{ sale.subtotal|peso }}</span></div>
+    {% if sale.discount_pct %}<div class="line"><span>Discount {{ sale.discount_pct }}%</span><span>−{{ (sale.subtotal - sale.total)|peso }}</span></div>{% endif %}
+    <div class="total"><span>Total</span><span>{{ sale.total|peso }}</span></div>
+    <div class="line"><span>Cash</span><span>{{ sale.cash|peso }}</span></div>
+    <div class="line"><span>Change</span><span>{{ (sale.cash - sale.total)|peso }}</span></div>
+    <p class="muted center">Thank you for shopping at Dali!</p>
+  </div>
+  <div class="actions no-print">
+    <button class="btn btn-primary" onclick="window.print()">Print</button>
+    <a class="btn btn-light-outline" href="{{ url_for('checkout') }}">New sale</a>
+  </div>
+</div>
+{% endblock %}

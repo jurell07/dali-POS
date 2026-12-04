@@ -1,0 +1,6 @@
+Flask
+psycopg2-binary
+Flask-SocketIO
+gunicorn
+simple-websocket
+render

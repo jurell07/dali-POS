@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dali Grocery{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+{% if session.get('user') %}
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+  const socket = io();
+  socket.on('sale', () => window.onLiveUpdate && window.onLiveUpdate());
+  socket.on('stock', () => window.onLiveUpdate && window.onLiveUpdate());
+</script>
+{% endif %}
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}">Dali Grocery</a>
+    {% if session.get('user') %}
+    <nav class="nav">
+      {% set ep = request.endpoint %}
+      <a class="nav-link {{ 'active' if ep == 'dashboard' }}" href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a class="nav-link {{ 'active' if ep in ('checkout', 'receipt') }}" href="{{ url_for('checkout') }}">Checkout</a>
+      <a class="nav-link {{ 'active' if ep in ('products', 'edit_product') }}" href="{{ url_for('products') }}">Products</a>
+      {% if session['role'] == 'admin' %}
+      <a class="nav-link {{ 'active' if ep == 'receive' }}" href="{{ url_for('receive') }}">Receive stock</a>
+      <a class="nav-link {{ 'active' if ep == 'suppliers' }}" href="{{ url_for('suppliers') }}">Suppliers</a>
+      {% endif %}
+      <a class="nav-link {{ 'active' if ep == 'sales' }}" href="{{ url_for('sales') }}">Sales</a>
+      {% if session['role'] == 'admin' %}
+      <a class="nav-link {{ 'active' if ep == 'stock_log' }}" href="{{ url_for('stock_log') }}">Stock log</a>
+      {% endif %}
+    </nav>
+    <div class="user-area">
+      <span class="user-chip">{{ session['user'] }}</span>
+      <a class="btn btn-light" href="{{ url_for('logout') }}">Log out</a>
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages() %}
+      {% for m in messages %}<div class="note">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
