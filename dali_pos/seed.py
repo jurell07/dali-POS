@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash
 
 from db import cursor
 
-USERS = [('admin', 'Panatvakakava19!', 'admin'), ('cashier', 'Panatvakakava19!', 'cashier')]
+USERS = [('admin', 'STIBSCS501A@', 'admin'), ('cashier', 'STIBSCS501A@', 'cashier')]
 SUPPLIERS = [('Metro Wholesale', '0917 000 0001'), ('Fresh Farm Co.', '0917 000 0002')]
 today = date.today()
 PRODUCTS = [  # sku, name, category, price, stock, reorder, expiry
